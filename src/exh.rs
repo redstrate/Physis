@@ -202,6 +202,11 @@ impl EXH {
 
         0
     }
+
+    /// Returns [true] if this EXH is "unlocalized", which is if it's only language is [Language::None].
+    pub fn unlocalized(&self) -> bool {
+        self.languages == vec![Language::None]
+    }
 }
 
 #[cfg(test)]
