@@ -167,13 +167,21 @@ pub fn generic_read_excel_sheet_header<R: Resource + ?Sized>(
 
 /// Read an excel sheet by name (e.g. "Achievement").
 ///
+/// `localized_language` is the preferred [Language] if this sheet is localized. It does not handle fallover if you request English in a Korean client, for example.
+///
 /// You most likely want to use the method in `ResourceResolver.`
 pub fn generic_read_excel_sheet<R: Resource + ?Sized>(
     resource: &mut R,
     exh: &EXH,
     name: &str,
-    language: Language,
+    localized_language: Language,
 ) -> crate::Result<Sheet> {
+    let language = if exh.unlocalized() {
+        Language::None
+    } else {
+        localized_language
+    };
+
     let mut pages = Vec::with_capacity(exh.header.page_count as usize);
     for page in 0..exh.header.page_count {
         let exd = generic_read_excel_exd(resource, name, exh, language, page as usize)?;

@@ -91,14 +91,16 @@ impl ResourceResolver {
     }
 
     /// Read an excel sheet by name (e.g. "Achievement").
+    ///
+    /// `localized_language` is the preferred [Language] if this sheet is localized. It does not handle fallover if you request English in a Korean client, for example.
     pub fn read_excel_sheet(
         &mut self,
         exh: &EXH,
         name: &str,
-        language: Language,
+        localized_language: Language,
     ) -> crate::Result<Sheet> {
         self.execute_first_found(
-            |resource| generic_read_excel_sheet(resource, exh, name, language),
+            |resource| generic_read_excel_sheet(resource, exh, name, localized_language),
             Error::ResolverFailed,
         )
     }

@@ -426,13 +426,15 @@ impl SqPackResource {
     }
 
     /// Read an excel sheet by name (e.g. "Achievement").
+    ///
+    /// `localized_language` is the preferred [Language] if this sheet is localized. It does not handle fallover if you request English in a Korean client, for example.
     pub fn read_excel_sheet(
         &mut self,
         exh: &EXH,
         name: &str,
-        language: Language,
+        localized_language: Language,
     ) -> crate::Result<Sheet> {
-        generic_read_excel_sheet(self, exh, name, language)
+        generic_read_excel_sheet(self, exh, name, localized_language)
     }
 
     /// Returns all known sheet names listed in the root list.
