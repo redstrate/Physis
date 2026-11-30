@@ -316,11 +316,7 @@ fn is_valid_game_dir(path: &String) -> bool {
     d.pop();
     d.push("boot");
 
-    if fs::metadata(d.as_path()).is_err() {
-        return false;
-    }
-
-    true
+    !fs::metadata(d.as_path()).is_err()
 }
 
 fn is_valid_user_dir(path: &String) -> bool {
@@ -334,9 +330,5 @@ fn is_valid_user_dir(path: &String) -> bool {
     // Check for "FFXIV.cfg"
     d.push("FFXIV.cfg");
 
-    if fs::metadata(d.as_path()).is_err() {
-        return false;
-    }
-
-    true
+    !fs::metadata(d.as_path()).is_err()
 }

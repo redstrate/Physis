@@ -476,11 +476,7 @@ impl Resource for SqPackResource {
 fn is_valid(path: &str) -> bool {
     let d = PathBuf::from(path);
 
-    if fs::metadata(d.as_path()).is_err() {
-        return false;
-    }
-
-    true
+    !fs::metadata(d.as_path()).is_err()
 }
 
 #[cfg(test)]
