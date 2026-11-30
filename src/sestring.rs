@@ -137,8 +137,6 @@ impl BinWrite for SeString {
 impl SeString {
     /// Parse the given `bytes` as a SeString.
     pub fn parse(bytes: ByteSpan) -> Self {
-        dbg!(&bytes);
-
         let mut payloads = Vec::new();
         let mut pos = 0;
         loop {
@@ -168,6 +166,9 @@ impl SeString {
             } else {
                 let mut data = Vec::new();
                 pos += 1;
+                if pos >= bytes.len() {
+                    break;
+                }
                 let chunk_type = bytes[pos];
                 pos += 1;
                 if pos >= bytes.len() {
@@ -357,8 +358,16 @@ mod tests {
     }
 
     #[test]
-    fn bad_sestring() {
+    fn bad_sestring1() {
         let data = [2, 50];
+
+        let sestring = SeString::parse(&data);
+        assert_eq!(sestring.to_string(), "");
+    }
+
+    #[test]
+    fn bad_sestring2() {
+        let data = [2];
 
         let sestring = SeString::parse(&data);
         assert_eq!(sestring.to_string(), "");
