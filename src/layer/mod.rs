@@ -57,7 +57,7 @@ pub use range::{
     EventRangeInstanceObject, ExitRangeInstanceObject, ExitType, FateRangeInstanceObject,
     GameContentsRangeInstanceObject, GimmickRangeInstanceObject, MapRangeInstanceObject,
     PopRangeInstanceObject, PopType, PrefetchRangeInstanceObject, RangeShape,
-    ShowHideRangeInstanceObject, WaterRangeInstanceObject,
+    ShowHideRangeInstanceObject, WardDivision, WaterRangeInstanceObject,
 };
 
 mod shared_group;
