@@ -27,7 +27,7 @@
 //! ```no_run
 //! use physis::resource::{Resource, SqPackResource};
 //!
-//! #[derive(Clone)]
+//! #[derive(Clone, Debug)]
 //! struct SqPackResourceSpy {
 //!     sqpack_resource: SqPackResource,
 //!     output_directory: String,
