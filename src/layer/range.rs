@@ -38,6 +38,21 @@ pub struct ExitRangeInstanceObject {
     pub unk_instance_id: u32,
 }
 
+/// The housing division.
+#[binrw]
+#[brw(repr = u8)]
+#[repr(u8)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum WardDivision {
+    /// Doesn't refer to a housing division.
+    #[default]
+    None = 0,
+    /// The main division.
+    MainDivision = 1,
+    /// The subdivision.
+    SubDivision = 2,
+}
+
 /// Used to demarcate various aspects of the map, such as location or the BGM used.
 #[binrw]
 #[derive(Debug, PartialEq, Clone, Default)]
@@ -55,7 +70,7 @@ pub struct MapRangeInstanceObject {
     #[bw(map = write_bool_as::<u8>)]
     pub unk1: bool,
     /// If `housing_enabled` is true and this is not zero, refers to the housing subdivision this range covers.
-    pub housing_subdivision: u8,
+    pub housing_subdivision: WardDivision,
     /// If `housing_enabled` is true and this is not 255, refers to the housing block this range covers.
     pub housing_block_id: u8,
     /// Most likely affects whether the EXP bonus affects this area.
