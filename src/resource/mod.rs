@@ -95,7 +95,7 @@ impl Default for ResourceResolver {
 /// A collection of readable game files.
 ///
 /// This abstracts away some of the nitty-gritty of where files come from. This could represent a compressed archive like SqPack, unpacked files on disk, or even a network.
-pub trait Resource: Send + Sync + ClonableResource + 'static {
+pub trait Resource: Send + Sync + ClonableResource + std::fmt::Debug + 'static {
     /// Reads the file located at `path`. This is returned as an in-memory buffer, and will usually
     /// have to be further parsed.
     ///

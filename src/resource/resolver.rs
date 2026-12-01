@@ -28,7 +28,7 @@ use super::Resource;
 /// resolver.add_source(file_source); // first has most priority
 /// resolver.add_source(sqpack_source); // this is the fallback
 /// ```
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct ResourceResolver {
     resources: Vec<Box<dyn Resource>>,
 }

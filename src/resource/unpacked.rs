@@ -10,7 +10,7 @@ use super::Resource;
 /// Resource to read unpacked files from a directory.
 ///
 /// See the [module-level documentation](crate::resource) for more information about Resources.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct UnpackedResource {
     base_directory: String,
 }

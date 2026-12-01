@@ -418,7 +418,7 @@ impl Page {
 /// Represents an Excel sheet, which contains multiple pages of columns separated by either rows or subrows.
 ///
 /// To read a sheet, use [ResourceResolver::read_excel_sheet](crate::resource::ResourceResolver::read_excel_sheet) or [SqPackResource::read_excel_sheet](crate::resource::SqPackResource::read_excel_sheet).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Sheet {
     /// The EXH for this sheet.
     // (NOTE: This is currently public because of Icarus, but this may change in the future.)
