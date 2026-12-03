@@ -23,6 +23,7 @@ use crate::common::Platform;
 #[binrw]
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Default)]
 #[brw(repr = u8)]
+#[repr(u8)]
 pub enum SheetRowKind {
     /// Single rows.
     #[default]

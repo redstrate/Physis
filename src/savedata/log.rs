@@ -21,6 +21,7 @@ struct ChatLogHeader {
 
 #[binrw]
 #[brw(repr = u8)]
+#[repr(u8)]
 #[derive(Debug)]
 pub enum EventFilter {
     SystemMessages = 3,
@@ -31,7 +32,6 @@ pub enum EventFilter {
     Unknown7 = 29,
     Unknown3 = 59,
     EnemyBattle = 170,
-    Unknown4 = 581,
     Unknown8 = 43,
     Unknown9 = 60,
     Unknown10 = 61,
@@ -59,6 +59,7 @@ pub enum EventFilter {
 #[binrw]
 #[derive(Debug)]
 #[brw(repr = u8)]
+#[repr(u8)]
 pub enum EventChannel {
     System = 0,
     Unknown8 = 2,

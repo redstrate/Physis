@@ -21,6 +21,7 @@ pub use index::{FileEntry, FileEntryData, Hash, IndexType, SqPackIndex};
 /// The type of this SqPack file.
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum SqPackFileType {
     /// [SqPackDatabase] files.

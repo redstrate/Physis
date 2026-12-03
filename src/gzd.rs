@@ -134,6 +134,7 @@ pub struct GrassGridKey {
 
 #[binrw]
 #[brw(repr = u8)]
+#[repr(u8)]
 #[derive(Debug, Clone)]
 pub enum GrassGridTier {
     High = 0,

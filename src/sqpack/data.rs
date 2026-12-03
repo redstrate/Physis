@@ -16,6 +16,7 @@ use crate::sqpack::read_data_block;
 
 #[binrw]
 #[brw(repr = i32)]
+#[repr(i32)]
 #[derive(Debug, PartialEq, Eq)]
 /// The file type of the data entry.
 enum FileType {

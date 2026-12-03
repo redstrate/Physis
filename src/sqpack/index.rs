@@ -37,6 +37,7 @@ pub struct SegementDescriptor {
 /// The kind of index file.
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum IndexType {
     /// `.index` files.

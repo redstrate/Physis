@@ -76,6 +76,7 @@ struct PlaceholderBlock {
 // FIXME: these are flags maybe? VFXEditor has them marked as such
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, Clone, Default)]
 pub enum DrawLayer {
     #[default]
@@ -95,6 +96,7 @@ pub enum DrawLayer {
 
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum DirectionalLightSource {
     #[default]
@@ -106,6 +108,7 @@ pub enum DirectionalLightSource {
 
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, Clone, Default)]
 pub enum DrawOrder {
     #[default]
@@ -117,6 +120,7 @@ pub enum DrawOrder {
 
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, Clone)]
 pub enum PointLightSource {
     Default = 0,

@@ -34,6 +34,7 @@ pub struct ShaderParameterMap {
 
 #[binrw]
 #[brw(repr = u32)]
+#[repr(u32)]
 #[derive(Debug, Clone)]
 pub enum ColumnType {
     Float = 0,

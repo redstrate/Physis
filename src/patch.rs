@@ -117,6 +117,7 @@ pub struct FileHeaderChunk3 {
 #[binrw]
 #[brw(repr = u32)]
 #[brw(big)]
+#[repr(u32)]
 #[derive(PartialEq, Debug, Clone)]
 pub enum ApplyOption {
     IgnoreMissing = 1,

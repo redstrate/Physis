@@ -16,7 +16,7 @@ use binrw::binrw;
 /// Graphics pipeline shader stage.
 #[binrw]
 #[derive(Debug, Clone, Copy)]
-#[repr(C)]
+#[repr(u8)]
 #[brw(repr = u8)]
 pub enum ShaderStage {
     /// Vertex stage.

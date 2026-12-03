@@ -85,7 +85,7 @@ pub fn read_version(p: &Path) -> Option<String> {
 #[binrw]
 #[brw(repr = u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, EnumIter)]
-#[repr(C)]
+#[repr(u8)]
 pub enum Platform {
     /// Windows and macOS.
     Win32 = 0x0,

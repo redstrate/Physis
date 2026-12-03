@@ -176,7 +176,7 @@ impl std::fmt::Debug for SimulatorFlags {
 #[binrw]
 #[brw(repr = i32)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(C)]
+#[repr(i32)]
 pub enum CollisionType {
     Both = 0,
     Outside = 1,
@@ -217,7 +217,7 @@ pub struct PhybNode {
 #[binrw]
 #[brw(repr = u32)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(C)]
+#[repr(u32)]
 pub enum ChainType {
     Sphere = 0,
     Capsule = 1,

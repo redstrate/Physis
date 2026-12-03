@@ -23,6 +23,7 @@ use binrw::binrw;
 /// Where inside of the parent this node is aligned.
 #[binrw]
 #[brw(repr = u8)]
+#[repr(u8)]
 #[derive(Debug)]
 pub enum AlignmentType {
     /// Aligned to the top left.
@@ -47,6 +48,7 @@ pub enum AlignmentType {
 
 #[binrw]
 #[brw(repr = i32)]
+#[repr(i32)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 enum NodeType {
     Unk1 = 0x1,
