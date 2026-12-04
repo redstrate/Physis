@@ -11,7 +11,7 @@ use strum::IntoEnumIterator;
 
 use crate::{
     ByteBuffer, Error, ReadableFile,
-    common::{Language, Platform, read_version},
+    common::{BASE_VERSION, Language, Platform, read_version},
     excel::Sheet,
     exh::EXH,
     repository::{Category, Repository, RepositoryType, string_to_category},
@@ -335,7 +335,7 @@ impl SqPackResource {
 
                     fs::create_dir_all(&repo_path)?;
 
-                    "2012.01.01.0000.0000".to_string() // TODO: is this correct for expansions?
+                    BASE_VERSION.to_string()
                 }
                 RepairAction::VersionFileCanRestore => {
                     let ver_bak_path: PathBuf = [

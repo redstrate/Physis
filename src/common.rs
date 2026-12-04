@@ -268,6 +268,9 @@ pub struct AABB {
     pub max: [f32; 3],
 }
 
+/// Used/seen in various systems to indicate something is not installed yet.
+pub const BASE_VERSION: &str = "2012.01.01.0000.0000";
+
 #[cfg(test)]
 mod tests {
     use super::*;
