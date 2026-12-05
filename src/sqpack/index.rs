@@ -159,6 +159,15 @@ pub struct FileEntry {
     padding: u32,
 }
 
+impl FileEntry {
+    pub fn size_for_type(index_type: IndexType) -> u32 {
+        match index_type {
+            IndexType::Index1 => 16,
+            IndexType::Index2 => 8,
+        }
+    }
+}
+
 #[binrw]
 #[derive(Debug, Clone)]
 pub struct DataEntry {
@@ -187,7 +196,7 @@ pub struct SqPackIndex {
     #[br(seek_before = SeekFrom::Start(sqpack_header.size.into()))]
     index_header: SqPackIndexHeader,
 
-    #[br(seek_before = SeekFrom::Start(index_header.file_descriptor.offset.into()), count = index_header.file_descriptor.size / 16, args { inner: (&index_header.index_type,) })]
+    #[br(seek_before = SeekFrom::Start(index_header.file_descriptor.offset.into()), count = index_header.file_descriptor.size / FileEntry::size_for_type(index_header.index_type), args { inner: (&index_header.index_type,) })]
     #[bw(args(&index_header.index_type,))]
     pub entries: Vec<FileEntry>,
 
