@@ -48,7 +48,7 @@ jobs:
       if: github.ref == 'refs/heads/main'
       run: |
         cargo doc --no-deps --all-features
-        rsync -e "ssh -p 38901 -o StrictHostKeyChecking=no" --recursive target/doc/ deploy@ryne.moe:/srv/http/physis-docs
+        rsync -e "ssh -p ${{ secrets.DEPLOY_SSH_PORT }} -o StrictHostKeyChecking=no" --recursive target/doc/ deploy@ryne.moe:/srv/http/physis-docs
     - name: Run semver-checks
       run: |
         cargo semver-checks check-release
