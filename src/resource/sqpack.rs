@@ -59,6 +59,12 @@ impl SqPackRelease {
 /// Resource to read files from the retail game, in their [SqPack](crate::sqpack::SqPackData)-compressed form.
 ///
 /// See the [module-level documentation](crate::resource) for more information about Resources.
+///
+/// # Performance
+///
+/// This resource has oddities that may make it non-obvious how to use it in a "performant" way. It's not thread-safe, it caches index files internally. But it's light enough where it's recommended to create a `SqPackResource` for each thread instead of mutex-locking a single resource.
+///
+/// As stated, index files are cached once needed. They're small enough to store in memory, to alleviate I/O load. Reading actual data is always done on-demand.
 #[derive(Debug, Clone)]
 pub struct SqPackResource {
     /// The game directory to operate on.
