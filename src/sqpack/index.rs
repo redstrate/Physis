@@ -97,7 +97,7 @@ pub enum Hash {
 }
 
 /// Inner data struct for [FileEntry].
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct FileEntryData {
     pub is_synonym: bool,
     pub data_file_id: u8,
@@ -156,7 +156,7 @@ pub struct FileEntry {
 
     #[br(temp)]
     #[bw(calc = 0)]
-    #[br(if(*index_type == IndexType::Index1))]
+    #[brw(if(*index_type == IndexType::Index1))]
     padding: u32,
 }
 
@@ -354,5 +354,43 @@ mod tests {
         }
 
         assert_eq!(new_data, data);
+    }
+
+    #[test]
+    fn test_ensure_index1_size() {
+        let mut cursor = Cursor::new(Vec::new());
+        FileEntry::write_options(
+            &FileEntry {
+                hash: Hash::SplitPath { name: 0, path: 0 },
+                data: Default::default(),
+            },
+            &mut cursor,
+            Endian::Little,
+            (&IndexType::Index1,),
+        )
+        .unwrap();
+        assert_eq!(
+            cursor.into_inner().len(),
+            FileEntry::size_for_type(IndexType::Index1) as usize
+        );
+    }
+
+    #[test]
+    fn test_ensure_index2_size() {
+        let mut cursor = Cursor::new(Vec::new());
+        FileEntry::write_options(
+            &FileEntry {
+                hash: Hash::FullPath(0),
+                data: Default::default(),
+            },
+            &mut cursor,
+            Endian::Little,
+            (&IndexType::Index2,),
+        )
+        .unwrap();
+        assert_eq!(
+            cursor.into_inner().len(),
+            FileEntry::size_for_type(IndexType::Index2) as usize
+        );
     }
 }
