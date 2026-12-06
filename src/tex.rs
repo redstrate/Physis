@@ -437,7 +437,7 @@ mod tests {
         d.push("grid.tex");
 
         let file = &read(d).unwrap();
-        let tex = Texture::from_existing(Platform::Win32, &file).unwrap();
+        let tex = Texture::from_existing(Platform::Win32, file).unwrap();
         assert_eq!(tex.attribute, TextureAttribute::TEXTURE_TYPE2_D);
         assert_eq!(tex.format, TextureFormat::B8G8R8A8_UNORM);
         assert_eq!(tex.width, 256);

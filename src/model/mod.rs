@@ -731,9 +731,12 @@ impl MDL {
                 let index_count = self.model_data.meshes[j as usize].index_count;
 
                 let mut total_vertex_stride: u32 = 0;
-                for i in 0..self.model_data.meshes[j as usize].vertex_stream_count as usize {
-                    total_vertex_stride +=
-                        self.model_data.meshes[j as usize].vertex_buffer_strides[i] as u32;
+                for stride in self.model_data.meshes[j as usize]
+                    .vertex_buffer_strides
+                    .iter()
+                    .take(self.model_data.meshes[j as usize].vertex_stream_count as usize)
+                {
+                    total_vertex_stride += *stride as u32;
                 }
 
                 total_vertex_buffer_size += vertex_count as u32 * total_vertex_stride;
@@ -1548,15 +1551,9 @@ mod tests {
         let mut mdl = MDL::from_existing(Platform::Win32, &read(d).unwrap()).unwrap();
         let old_mdl = mdl.clone();
 
-        for l in 0..old_mdl.lods.len() {
-            for p in 0..old_mdl.lods[l].parts.len() {
-                mdl.replace_vertices(
-                    l,
-                    p,
-                    &old_mdl.lods[l].parts[p].vertices,
-                    &old_mdl.lods[l].parts[p].indices,
-                    &old_mdl.lods[l].parts[p].submeshes,
-                );
+        for (l, lod) in old_mdl.lods.iter().enumerate().take(old_mdl.lods.len()) {
+            for (p, part) in lod.parts.iter().enumerate().take(lod.parts.len()) {
+                mdl.replace_vertices(l, p, &part.vertices, &part.indices, &part.submeshes);
             }
         }
 

@@ -148,8 +148,14 @@ impl Dictionary {
 
     fn generate_index_rune_lookup_table(&self) -> HashMap<u16, u16> {
         let mut map = HashMap::new();
-        for i in 0..self.header.chara_block.len() {
-            map.insert(self.header.chara_block[i] as u16, i as u16);
+        for (i, block) in self
+            .header
+            .chara_block
+            .iter()
+            .enumerate()
+            .take(self.header.chara_block.len())
+        {
+            map.insert(*block as u16, i as u16);
         }
 
         map

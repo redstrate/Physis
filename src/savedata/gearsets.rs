@@ -229,8 +229,13 @@ mod tests {
 
         assert_eq!(gearsets.current_gearset, 0);
         let gearset = gearsets.gearsets[0].as_ref().unwrap();
-        for i in 1..gearsets.gearsets.len() {
-            assert!(gearsets.gearsets[i].is_none());
+        for gearset in gearsets
+            .gearsets
+            .iter()
+            .take(gearsets.gearsets.len())
+            .skip(1)
+        {
+            assert!(gearset.is_none());
         }
 
         assert_eq!(gearset.index, 0);

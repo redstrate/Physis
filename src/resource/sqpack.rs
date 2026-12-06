@@ -539,7 +539,7 @@ mod tests {
 
     #[test]
     fn repository_repair_okay() {
-        let mut d = PathBuf::from(std::env::temp_dir());
+        let mut d = std::env::temp_dir();
         d.push("test_sqpack");
 
         if d.exists() {
@@ -562,7 +562,7 @@ mod tests {
 
     #[test]
     fn repository_repair_extra_spacing() {
-        let mut d = PathBuf::from(std::env::temp_dir());
+        let mut d = std::env::temp_dir();
         d.push("test_sqpack_bad");
 
         if d.exists() {

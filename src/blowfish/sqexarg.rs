@@ -36,7 +36,7 @@ impl SqexArgBlowfish {
         };
 
         let mut j = 0usize;
-        for i in 0..ROUNDS + 2 {
+        for p in s.p.iter_mut().take(ROUNDS + 2) {
             let mut data = 0u32;
             for _ in 0..4 {
                 data = (data << 8) | (key[j] as u32);
@@ -47,7 +47,7 @@ impl SqexArgBlowfish {
                 }
             }
 
-            s.p[i] ^= data;
+            *p ^= data;
         }
 
         let mut l = 0u32;
