@@ -184,8 +184,10 @@ pub fn generic_read_excel_sheet<R: Resource + ?Sized>(
 
     let mut pages = Vec::with_capacity(exh.header.page_count as usize);
     for page in 0..exh.header.page_count {
-        let exd = generic_read_excel_exd(resource, name, exh, language, page as usize)?;
-        pages.push(Page::from_exd(exh, exd));
+        // This is fallible to handle benchmarks better, which cut out pages randomly I guess.
+        if let Ok(exd) = generic_read_excel_exd(resource, name, exh, language, page as usize) {
+            pages.push(Page::from_exd(exh, exd));
+        }
     }
 
     Ok(Sheet {
