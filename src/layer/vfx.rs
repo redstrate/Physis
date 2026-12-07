@@ -55,6 +55,8 @@ pub struct VfxInstanceObject {
     pub z_correct: f32,
     /// Doesn't seem to do anything?
     pub unk3: f32,
+    /// Unknown.
+    pub unk4: u32,
 }
 
 impl Default for VfxInstanceObject {
@@ -72,6 +74,7 @@ impl Default for VfxInstanceObject {
             fade_far_end: Default::default(),
             z_correct: Default::default(),
             unk3: 1.0,
+            unk4: 0,
         }
     }
 }
@@ -122,4 +125,9 @@ pub struct VolumetricCloudInstanceObject {
     pub active: bool,
     pub unk1: [u8; 3],
     pub unk2: u32,
+    /// The following fields are only seen in Evercold and above. But since DT doesn't even implement this fully it doesn't matrer.
+    pub unk3: f32,
+    pub unk4: f32,
+    pub unk5: f32,
+    pub unk6: f32,
 }
