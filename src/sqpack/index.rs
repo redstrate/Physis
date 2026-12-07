@@ -150,6 +150,7 @@ impl BinWrite for Hash {
 
 /// Inner data struct for [FileEntry].
 #[derive(Debug, Clone, Default)]
+#[repr(C)]
 pub struct FileEntryData {
     pub is_synonym: bool,
     pub data_file_id: u8,
