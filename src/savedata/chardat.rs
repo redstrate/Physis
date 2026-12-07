@@ -12,7 +12,7 @@ use binrw::{BinRead, BinWrite};
 
 use crate::race::{Gender, Race, Tribe};
 
-/// Inner data struct for [CharacterData].
+/// Data starting in A Realm Reborn.
 #[binrw]
 #[br(little)]
 #[repr(C)]
@@ -21,7 +21,7 @@ use crate::race::{Gender, Race, Tribe};
     feature = "serde",
     derive(serde_derive::Deserialize, serde_derive::Serialize)
 )]
-pub struct CustomizeData {
+pub struct ARealmRebornCustomizeData {
     /// The race of the character.
     pub race: Race,
 
@@ -105,7 +105,7 @@ pub struct CustomizeData {
     pub face_paint_color: u8,
 }
 
-impl Default for CustomizeData {
+impl Default for ARealmRebornCustomizeData {
     fn default() -> Self {
         Self {
             race: Race::Hyur,
@@ -140,6 +140,187 @@ impl Default for CustomizeData {
 
 const MAX_COMMENT_LENGTH: usize = 164;
 
+/// Data starting in Evercold.
+#[binrw]
+#[br(little)]
+#[repr(C)]
+#[derive(Clone, Debug)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_derive::Deserialize, serde_derive::Serialize)
+)]
+pub struct EvercoldCustomizeData {
+    /// The race of the character.
+    pub race: Race,
+
+    /// The gender of the character.
+    pub gender: Gender,
+
+    /// The age of the character. Normal = 1, Old = 3, Young = 4.
+    pub age: u8,
+
+    /// The height of the character from 0 to 100.
+    pub height: u8,
+
+    /// The character's tribe.
+    pub tribe: Tribe,
+
+    /// The character's selected face.
+    pub face: u8,
+
+    /// The character's selected hair.
+    pub hair: u8,
+
+    /// Seems unused.
+    pub unk1: u8,
+
+    /// The character's skin tone.
+    pub skin_tone_red: u8,
+
+    /// The character's right eye color.
+    pub right_eye_color_red: u8,
+
+    /// The character's hair color.
+    pub hair_tone_red: u8,
+
+    /// The color of the hair highlights.
+    pub highlights_red: u8,
+
+    /// The selected other features and tattoos.
+    pub other_features_tattoos: u8,
+
+    /// The color of the character's tattoos.
+    pub tattoos_color: u8,
+
+    /// The character's selected eyebrows.
+    pub eyebrows: u8,
+
+    /// Pupil size.
+    pub pupil_size: u8,
+
+    /// The character's selected eyes.
+    /// If the character has selected "Small Iris" then it adds 128 to this.
+    pub eyes: u8,
+
+    /// The character's selected nose.
+    pub nose: u8,
+
+    /// The character's selected jaw.
+    pub jaw: u8,
+
+    /// The character's selected mouth.
+    pub mouth: u8,
+
+    /// The character's selected pattern.
+    pub lips_tone_fur_pattern: u8,
+
+    /// Depending on the race, it's either the ear size, muscle size, or tail size.
+    pub race_feature_size: u8,
+
+    /// Depending on the race, it's the selected tail or ears.
+    pub race_feature_type: u8,
+
+    /// The size of the character's bust.
+    pub bust: u8,
+
+    /// Adds 128 when reversed.
+    pub face_paint_1: u8,
+
+    /// Opacity of Face Paint 1.
+    pub face_paint_1_opacity: u8,
+
+    /// Color of Face Paint 1.
+    pub face_paint1_color: u8,
+
+    /// Green component of the hair color.
+    pub hair_green: u8,
+
+    /// Blue component of the hair color.
+    pub hair_blue: u8,
+
+    /// Green component of the hair highlight color.
+    pub highlight_green: u8,
+
+    /// Blue component of the hair highlight color.
+    pub highlight_blue: u8,
+
+    /// Eyelash color. If 255, then it matches the hair color.
+    pub eyelash_color: u8,
+
+    /// Eyebrowcolor. If 255, then it matches the hair color.
+    pub eyebrow_color: u8,
+
+    /// Eye highlights.
+    pub eye_highlights: u8,
+
+    /// Lip Opacity + Lip Gloss settings
+    pub lip_opacity_gloss: u8,
+
+    /// Lip contour.
+    pub lip_contour: u8,
+
+    /// Green component of the skin color.
+    pub skin_green: u8,
+
+    /// Blue component of the skin color.
+    pub skin_blue: u8,
+
+    /// Green component of the right eye color.
+    pub right_eye_green: u8,
+
+    /// Blue component of the right eye color.
+    pub right_eye_blue: u8,
+
+    /// Red component of the left eye color.
+    pub left_eye_red: u8,
+
+    /// Green component of the left eye color.
+    pub left_eye_green: u8,
+
+    /// Blue component of the left eye color.
+    pub left_eye_blue: u8,
+
+    /// Seems unused.
+    pub unk5: [u8; 4],
+
+    /// Opacity of Face Paint 2.
+    pub face_paint_2_opacity: u8,
+
+    /// Adds 128 when reversed.
+    pub face_paint_2: u8,
+
+    /// Color of Face Paint 2.
+    pub face_paint_2_color: u8,
+
+    /// Opacity of Face Paint 3.
+    pub face_paint_3_opacity: u8,
+
+    /// Adds 128 when reversed.
+    pub face_paint_3: u8,
+
+    /// Color of Face Paint 3.
+    pub face_paint_3_color: u8,
+
+    /// Not unused, something related to fac epaint.
+    pub unk8: u8,
+
+    /// Seems unused.
+    pub unk9: [u8; 2],
+}
+
+/// Represents the different versions of character data.
+#[binrw]
+#[br(little)]
+#[br(import(version: u32))]
+#[derive(Debug)]
+pub enum CharacterDataVersion {
+    /// Data starting in Evercold.
+    #[br(pre_assert(version >= 9))]
+    Evercold(EvercoldCustomizeData),
+    /// Data starting in A Realm Reborn.
+    ARealmReborn(ARealmRebornCustomizeData),
+}
+
 /// Character data file, usually with the `.DAT` file extension.
 ///
 /// This is used by the game's character creation system to save and load presets.
@@ -149,7 +330,7 @@ const MAX_COMMENT_LENGTH: usize = 164;
 #[derive(Debug)]
 pub struct CharacterData {
     /// The "version" of the game this was created with.
-    /// Always corresponds to the released expansion at the time, e.g. A Realm Reborn character will have a version of 1. A Shadowbringers character will have a version of 4.
+    /// Up until Evercold, this correlated to the expansion at the time, e.g. A Realm Reborn character will have a version of 1.
     pub version: u32,
 
     /// The checksum of the data fields.
@@ -158,10 +339,15 @@ pub struct CharacterData {
     pub checksum: u32,
 
     /// The customize data.
-    pub customize: CustomizeData,
+    #[br(args(version,))]
+    pub customize: CharacterDataVersion,
 
     /// The character's chosen voice.
     pub voice: u16,
+
+    #[bw(if(*version == 9), calc = 0)]
+    #[br(if(version == 9), temp)]
+    _padding1: u16,
 
     /// The timestamp when the preset was created.
     /// This is a UTC time in seconds since the Unix epoch.
@@ -210,6 +396,11 @@ impl CharacterData {
             self.voice.write_le(&mut writer).unwrap();
         }
 
+        if self.version >= 9 {
+            // Version 9 has padding
+            buffer.extend_from_slice(&[0u8; 2]);
+        }
+
         // The checksum also considers the timestamp and the comment
         buffer.extend_from_slice(&self.timestamp.to_le_bytes());
 
@@ -240,162 +431,243 @@ mod tests {
         pass_random_invalid::<CharacterData>();
     }
 
-    fn common_setup(name: &str) -> CharacterData {
+    fn common_setup(name: &str) -> (CharacterData, Vec<u8>) {
         let mut d = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         d.push("resources/tests/chardat");
         d.push(name);
 
-        CharacterData::from_existing(Platform::Win32, &read(d).unwrap()).unwrap()
+        (
+            CharacterData::from_existing(Platform::Win32, &read(&d).unwrap()).unwrap(),
+            read(d).unwrap(),
+        )
     }
 
     #[test]
     fn read_arr() {
-        let chardat = common_setup("arr.dat");
+        let (chardat, chardat_bytes) = common_setup("arr.dat");
 
         assert_eq!(chardat.version, 1);
-        assert_eq!(chardat.customize.race, Race::Hyur);
-        assert_eq!(chardat.customize.gender, Gender::Male);
-        assert_eq!(chardat.customize.age, 1);
-        assert_eq!(chardat.customize.height, 50);
-        assert_eq!(chardat.customize.tribe, Tribe::Midlander);
-        assert_eq!(chardat.customize.face, 5);
-        assert_eq!(chardat.customize.hair, 1);
-        assert!(!chardat.customize.enable_highlights);
-        assert_eq!(chardat.customize.skin_tone, 2);
-        assert_eq!(chardat.customize.right_eye_color, 37);
-        assert_eq!(chardat.customize.hair_tone, 53);
-        assert_eq!(chardat.customize.highlights, 0);
-        assert_eq!(chardat.customize.facial_features, 2);
-        assert_eq!(chardat.customize.facial_feature_color, 2);
-        assert_eq!(chardat.customize.eyebrows, 0);
-        assert_eq!(chardat.customize.left_eye_color, 37);
-        assert_eq!(chardat.customize.eyes, 0);
-        assert_eq!(chardat.customize.nose, 0);
-        assert_eq!(chardat.customize.jaw, 0);
-        assert_eq!(chardat.customize.mouth, 0);
-        assert_eq!(chardat.customize.lips_tone_fur_pattern, 43);
-        assert_eq!(chardat.customize.race_feature_size, 50);
-        assert_eq!(chardat.customize.race_feature_type, 0);
-        assert_eq!(chardat.customize.bust, 0);
-        assert_eq!(chardat.customize.face_paint_color, 36);
-        assert_eq!(chardat.customize.face_paint, 0);
+
+        let CharacterDataVersion::ARealmReborn(customize) = &chardat.customize else {
+            panic!();
+        };
+
+        assert_eq!(customize.race, Race::Hyur);
+        assert_eq!(customize.gender, Gender::Male);
+        assert_eq!(customize.age, 1);
+        assert_eq!(customize.height, 50);
+        assert_eq!(customize.tribe, Tribe::Midlander);
+        assert_eq!(customize.face, 5);
+        assert_eq!(customize.hair, 1);
+        assert!(!customize.enable_highlights);
+        assert_eq!(customize.skin_tone, 2);
+        assert_eq!(customize.right_eye_color, 37);
+        assert_eq!(customize.hair_tone, 53);
+        assert_eq!(customize.highlights, 0);
+        assert_eq!(customize.facial_features, 2);
+        assert_eq!(customize.facial_feature_color, 2);
+        assert_eq!(customize.eyebrows, 0);
+        assert_eq!(customize.left_eye_color, 37);
+        assert_eq!(customize.eyes, 0);
+        assert_eq!(customize.nose, 0);
+        assert_eq!(customize.jaw, 0);
+        assert_eq!(customize.mouth, 0);
+        assert_eq!(customize.lips_tone_fur_pattern, 43);
+        assert_eq!(customize.race_feature_size, 50);
+        assert_eq!(customize.race_feature_type, 0);
+        assert_eq!(customize.bust, 0);
+        assert_eq!(customize.face_paint_color, 36);
+        assert_eq!(customize.face_paint, 0);
         assert_eq!(chardat.voice, 1);
         assert_eq!(chardat.comment, "Custom Comment Text");
     }
 
     #[test]
     fn read_heavensward() {
-        let chardat = common_setup("heavensward.dat");
+        let (chardat, chardat_bytes) = common_setup("heavensward.dat");
+
+        let CharacterDataVersion::ARealmReborn(customize) = &chardat.customize else {
+            panic!();
+        };
 
         assert_eq!(chardat.version, 2);
-        assert_eq!(chardat.customize.race, Race::AuRa);
-        assert_eq!(chardat.customize.gender, Gender::Female);
-        assert_eq!(chardat.customize.age, 1);
-        assert_eq!(chardat.customize.height, 50);
-        assert_eq!(chardat.customize.tribe, Tribe::Xaela);
-        assert_eq!(chardat.customize.face, 3);
-        assert_eq!(chardat.customize.hair, 5);
-        assert!(!chardat.customize.enable_highlights);
-        assert_eq!(chardat.customize.skin_tone, 160);
-        assert_eq!(chardat.customize.right_eye_color, 91);
-        assert_eq!(chardat.customize.hair_tone, 159);
-        assert_eq!(chardat.customize.highlights, 0);
-        assert_eq!(chardat.customize.facial_features, 127);
-        assert_eq!(chardat.customize.facial_feature_color, 99);
-        assert_eq!(chardat.customize.eyebrows, 0);
-        assert_eq!(chardat.customize.left_eye_color, 91);
-        assert_eq!(chardat.customize.eyes, 0);
-        assert_eq!(chardat.customize.nose, 0);
-        assert_eq!(chardat.customize.jaw, 0);
-        assert_eq!(chardat.customize.mouth, 0);
-        assert_eq!(chardat.customize.lips_tone_fur_pattern, 0);
-        assert_eq!(chardat.customize.race_feature_size, 50);
-        assert_eq!(chardat.customize.race_feature_type, 1);
-        assert_eq!(chardat.customize.bust, 25);
-        assert_eq!(chardat.customize.face_paint_color, 0);
-        assert_eq!(chardat.customize.face_paint, 0);
+        assert_eq!(customize.race, Race::AuRa);
+        assert_eq!(customize.gender, Gender::Female);
+        assert_eq!(customize.age, 1);
+        assert_eq!(customize.height, 50);
+        assert_eq!(customize.tribe, Tribe::Xaela);
+        assert_eq!(customize.face, 3);
+        assert_eq!(customize.hair, 5);
+        assert!(!customize.enable_highlights);
+        assert_eq!(customize.skin_tone, 160);
+        assert_eq!(customize.right_eye_color, 91);
+        assert_eq!(customize.hair_tone, 159);
+        assert_eq!(customize.highlights, 0);
+        assert_eq!(customize.facial_features, 127);
+        assert_eq!(customize.facial_feature_color, 99);
+        assert_eq!(customize.eyebrows, 0);
+        assert_eq!(customize.left_eye_color, 91);
+        assert_eq!(customize.eyes, 0);
+        assert_eq!(customize.nose, 0);
+        assert_eq!(customize.jaw, 0);
+        assert_eq!(customize.mouth, 0);
+        assert_eq!(customize.lips_tone_fur_pattern, 0);
+        assert_eq!(customize.race_feature_size, 50);
+        assert_eq!(customize.race_feature_type, 1);
+        assert_eq!(customize.bust, 25);
+        assert_eq!(customize.face_paint_color, 0);
+        assert_eq!(customize.face_paint, 0);
         assert_eq!(chardat.voice, 112);
         assert_eq!(chardat.comment, "Heavensward Comment Text");
     }
 
     #[test]
     fn read_stormblood() {
-        let chardat = common_setup("stormblood.dat");
+        let (chardat, chardat_bytes) = common_setup("stormblood.dat");
+
+        let CharacterDataVersion::ARealmReborn(customize) = &chardat.customize else {
+            panic!();
+        };
 
         assert_eq!(chardat.version, 3);
-        assert_eq!(chardat.customize.race, Race::Lalafell);
-        assert_eq!(chardat.customize.gender, Gender::Male);
-        assert_eq!(chardat.customize.age, 1);
-        assert_eq!(chardat.customize.height, 50);
-        assert_eq!(chardat.customize.tribe, Tribe::Plainsfolk);
-        assert_eq!(chardat.customize.face, 1);
-        assert_eq!(chardat.customize.hair, 8);
-        assert!(!chardat.customize.enable_highlights);
-        assert_eq!(chardat.customize.skin_tone, 25);
-        assert_eq!(chardat.customize.right_eye_color, 11);
-        assert_eq!(chardat.customize.hair_tone, 45);
-        assert_eq!(chardat.customize.highlights, 0);
-        assert_eq!(chardat.customize.facial_features, 0);
-        assert_eq!(chardat.customize.facial_feature_color, 2);
-        assert_eq!(chardat.customize.eyebrows, 0);
-        assert_eq!(chardat.customize.left_eye_color, 11);
-        assert_eq!(chardat.customize.eyes, 0);
-        assert_eq!(chardat.customize.nose, 0);
-        assert_eq!(chardat.customize.jaw, 0);
-        assert_eq!(chardat.customize.mouth, 0);
-        assert_eq!(chardat.customize.lips_tone_fur_pattern, 43);
-        assert_eq!(chardat.customize.race_feature_size, 25);
-        assert_eq!(chardat.customize.race_feature_type, 2);
-        assert_eq!(chardat.customize.bust, 0);
-        assert_eq!(chardat.customize.face_paint_color, 36);
-        assert_eq!(chardat.customize.face_paint, 0);
+        assert_eq!(customize.race, Race::Lalafell);
+        assert_eq!(customize.gender, Gender::Male);
+        assert_eq!(customize.age, 1);
+        assert_eq!(customize.height, 50);
+        assert_eq!(customize.tribe, Tribe::Plainsfolk);
+        assert_eq!(customize.face, 1);
+        assert_eq!(customize.hair, 8);
+        assert!(!customize.enable_highlights);
+        assert_eq!(customize.skin_tone, 25);
+        assert_eq!(customize.right_eye_color, 11);
+        assert_eq!(customize.hair_tone, 45);
+        assert_eq!(customize.highlights, 0);
+        assert_eq!(customize.facial_features, 0);
+        assert_eq!(customize.facial_feature_color, 2);
+        assert_eq!(customize.eyebrows, 0);
+        assert_eq!(customize.left_eye_color, 11);
+        assert_eq!(customize.eyes, 0);
+        assert_eq!(customize.nose, 0);
+        assert_eq!(customize.jaw, 0);
+        assert_eq!(customize.mouth, 0);
+        assert_eq!(customize.lips_tone_fur_pattern, 43);
+        assert_eq!(customize.race_feature_size, 25);
+        assert_eq!(customize.race_feature_type, 2);
+        assert_eq!(customize.bust, 0);
+        assert_eq!(customize.face_paint_color, 36);
+        assert_eq!(customize.face_paint, 0);
         assert_eq!(chardat.voice, 19);
         assert_eq!(chardat.comment, "Stormblood Comment Text");
     }
 
     #[test]
     fn read_shadowbringers() {
-        let chardat = common_setup("shadowbringers.dat");
+        let (chardat, chardat_bytes) = common_setup("shadowbringers.dat");
+
+        let CharacterDataVersion::ARealmReborn(customize) = &chardat.customize else {
+            panic!();
+        };
 
         assert_eq!(chardat.version, 4);
-        assert_eq!(chardat.customize.race, Race::Viera);
-        assert_eq!(chardat.customize.gender, Gender::Female);
-        assert_eq!(chardat.customize.age, 1);
-        assert_eq!(chardat.customize.height, 50);
-        assert_eq!(chardat.customize.tribe, Tribe::Rava);
-        assert_eq!(chardat.customize.face, 1);
-        assert_eq!(chardat.customize.hair, 8);
-        assert!(!chardat.customize.enable_highlights);
-        assert_eq!(chardat.customize.skin_tone, 12);
-        assert_eq!(chardat.customize.right_eye_color, 43);
-        assert_eq!(chardat.customize.hair_tone, 53);
-        assert_eq!(chardat.customize.highlights, 0);
-        assert_eq!(chardat.customize.facial_features, 4);
-        assert_eq!(chardat.customize.facial_feature_color, 0);
-        assert_eq!(chardat.customize.eyebrows, 2);
-        assert_eq!(chardat.customize.left_eye_color, 43);
-        assert_eq!(chardat.customize.eyes, 131);
-        assert_eq!(chardat.customize.nose, 2);
-        assert_eq!(chardat.customize.jaw, 1);
-        assert_eq!(chardat.customize.mouth, 131);
-        assert_eq!(chardat.customize.lips_tone_fur_pattern, 171);
-        assert_eq!(chardat.customize.race_feature_size, 50);
-        assert_eq!(chardat.customize.race_feature_type, 2);
-        assert_eq!(chardat.customize.bust, 100);
-        assert_eq!(chardat.customize.face_paint_color, 131);
-        assert_eq!(chardat.customize.face_paint, 3);
+        assert_eq!(customize.race, Race::Viera);
+        assert_eq!(customize.gender, Gender::Female);
+        assert_eq!(customize.age, 1);
+        assert_eq!(customize.height, 50);
+        assert_eq!(customize.tribe, Tribe::Rava);
+        assert_eq!(customize.face, 1);
+        assert_eq!(customize.hair, 8);
+        assert!(!customize.enable_highlights);
+        assert_eq!(customize.skin_tone, 12);
+        assert_eq!(customize.right_eye_color, 43);
+        assert_eq!(customize.hair_tone, 53);
+        assert_eq!(customize.highlights, 0);
+        assert_eq!(customize.facial_features, 4);
+        assert_eq!(customize.facial_feature_color, 0);
+        assert_eq!(customize.eyebrows, 2);
+        assert_eq!(customize.left_eye_color, 43);
+        assert_eq!(customize.eyes, 131);
+        assert_eq!(customize.nose, 2);
+        assert_eq!(customize.jaw, 1);
+        assert_eq!(customize.mouth, 131);
+        assert_eq!(customize.lips_tone_fur_pattern, 171);
+        assert_eq!(customize.race_feature_size, 50);
+        assert_eq!(customize.race_feature_type, 2);
+        assert_eq!(customize.bust, 100);
+        assert_eq!(customize.face_paint_color, 131);
+        assert_eq!(customize.face_paint, 3);
         assert_eq!(chardat.voice, 160);
         assert_eq!(chardat.comment, "Shadowbringers Comment Text");
+
+        assert_eq!(
+            *chardat_bytes,
+            chardat.write_to_buffer(Platform::Win32).unwrap()
+        );
     }
 
     #[test]
-    fn write_shadowbringers() {
-        let mut d = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        d.push("resources/tests/chardat");
-        d.push("shadowbringers.dat");
+    fn read_evercold() {
+        let (chardat, chardat_bytes) = common_setup("evercold.dat");
 
-        let chardat_bytes = &read(d).unwrap();
-        let chardat = CharacterData::from_existing(Platform::Win32, chardat_bytes).unwrap();
+        let CharacterDataVersion::Evercold(customize) = &chardat.customize else {
+            panic!();
+        };
+
+        assert_eq!(chardat.version, 9);
+        assert_eq!(customize.race, Race::Viera);
+        assert_eq!(customize.gender, Gender::Female);
+        assert_eq!(customize.age, 1);
+        assert_eq!(customize.height, 24);
+        assert_eq!(customize.tribe, Tribe::Rava);
+        assert_eq!(customize.face, 2);
+        assert_eq!(customize.hair, 6);
+        assert_eq!(customize.unk1, 0);
+        assert_eq!(customize.skin_tone_red, 106);
+        assert_eq!(customize.right_eye_color_red, 132);
+        assert_eq!(customize.hair_tone_red, 130);
+        assert_eq!(customize.highlights_red, 78);
+        assert_eq!(customize.other_features_tattoos, 125);
+        assert_eq!(customize.tattoos_color, 17);
+        assert_eq!(customize.eyebrows, 4);
+        assert_eq!(customize.pupil_size, 11);
+        assert_eq!(customize.eyes, 3);
+        assert_eq!(customize.nose, 4);
+        assert_eq!(customize.jaw, 2);
+        assert_eq!(customize.mouth, 131);
+        assert_eq!(customize.lips_tone_fur_pattern, 30);
+        assert_eq!(customize.race_feature_size, 44);
+        assert_eq!(customize.race_feature_type, 2);
+        assert_eq!(customize.bust, 55);
+        assert_eq!(customize.face_paint_1, 6);
+        assert_eq!(customize.face_paint_1_opacity, 3);
+        assert_eq!(customize.face_paint1_color, 1);
+        assert_eq!(customize.hair_green, 120);
+        assert_eq!(customize.hair_blue, 30);
+        assert_eq!(customize.highlight_green, 72);
+        assert_eq!(customize.highlight_blue, 171);
+        assert_eq!(customize.eyelash_color, 255);
+        assert_eq!(customize.eyebrow_color, 193);
+        assert_eq!(customize.eye_highlights, 2);
+        assert_eq!(customize.lip_opacity_gloss, 35);
+        assert_eq!(customize.skin_green, 121);
+        assert_eq!(customize.skin_blue, 143);
+        assert_eq!(customize.right_eye_green, 152);
+        assert_eq!(customize.right_eye_blue, 176);
+        assert_eq!(customize.left_eye_red, 132);
+        assert_eq!(customize.left_eye_green, 152);
+        assert_eq!(customize.left_eye_blue, 176);
+        assert_eq!(customize.unk5, [0, 0, 0, 0,]);
+        assert_eq!(customize.face_paint_2_opacity, 3);
+        assert_eq!(customize.face_paint_2, 0);
+        assert_eq!(customize.face_paint_2_color, 3);
+        assert_eq!(customize.face_paint_3_opacity, 3);
+        assert_eq!(customize.face_paint_3, 0);
+        assert_eq!(customize.face_paint_3_color, 3);
+        assert_eq!(customize.unk8, 3);
+        assert_eq!(customize.unk9, [0, 0,]);
+
+        assert_eq!(chardat.voice, 165);
+        assert_eq!(chardat.comment, "Evercold Benchmark");
+
         assert_eq!(
             *chardat_bytes,
             chardat.write_to_buffer(Platform::Win32).unwrap()
