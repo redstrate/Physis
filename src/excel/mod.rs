@@ -253,43 +253,73 @@ impl Page {
 
     fn read_descriptors(exh: &EXH, exd: &EXD) -> Vec<Entry> {
         let mut cursor = Cursor::new(&exd.remaining_data);
-        let header_offset = EXDHeader::SIZE as u64 + exd.header.data_offset_size as u64;
-        let mut rows = Vec::with_capacity(exh.header.row_count as usize); // FIXME: This over-estimates for subrow sheets
 
+        // Because we work inside `remaining_data`, we need to move the offsets relative to it
+        let remaining_data_offset = EXDHeader::SIZE as u64 + exd.header.data_offset_size as u64;
+
+        let mut rows = Vec::with_capacity(exh.header.row_count as usize);
         for offset in &exd.data_offsets {
-            // Skip over reading DataSectionHeader if we don't need it.
-            let header_size = if exh.header.row_kind == SheetRowKind::SubRows {
-                0
-            } else {
-                DataSectionHeader::SIZE as u64
-            };
-            cursor
-                .seek(SeekFrom::Start(
-                    offset.offset as u64 - header_offset + header_size,
-                ))
-                .unwrap();
+            let subrows = match exh.header.row_kind {
+                SheetRowKind::SingleRow => {
+                    // Skip over reading DataSectionHeader if we don't need it.
+                    cursor
+                        .seek(SeekFrom::Start(
+                            offset.offset as u64 - remaining_data_offset
+                                + DataSectionHeader::SIZE as u64,
+                        ))
+                        .unwrap();
 
-            let subrows = if exh.header.row_kind == SheetRowKind::SubRows {
-                let row_header = DataSectionHeader::read(&mut cursor).unwrap();
-                let data_offset = cursor.stream_position().unwrap();
-
-                let mut rows = Vec::with_capacity(row_header.row_count as usize);
-                for i in 0..row_header.row_count {
-                    let subrow_offset = data_offset + i as u64 * (2 + exh.header.row_size as u64);
-                    cursor.seek(SeekFrom::Start(subrow_offset)).unwrap();
-
-                    let subrow_header = SubRowHeader::read(&mut cursor).unwrap();
-                    rows.push((
-                        subrow_header.subrow_id,
-                        read_row(&mut cursor, exh, subrow_offset + 2).unwrap(),
-                    ));
+                    let data_offset = cursor.stream_position().unwrap();
+                    vec![(
+                        0,
+                        read_row(
+                            &mut cursor,
+                            exh,
+                            data_offset,
+                            data_offset + exh.header.row_size as u64,
+                        )
+                        .unwrap(),
+                    )]
                 }
-                rows
-            } else {
-                let data_offset = cursor.stream_position().unwrap();
+                SheetRowKind::SubRows => {
+                    cursor
+                        .seek(SeekFrom::Start(
+                            offset.offset as u64 - remaining_data_offset,
+                        ))
+                        .unwrap();
 
-                vec![(0, read_row(&mut cursor, exh, data_offset).unwrap())]
+                    let data_section_header = DataSectionHeader::read(&mut cursor).unwrap();
+                    let data_offset = cursor.stream_position().unwrap();
+
+                    // Subrows are actually row_size + the header beginning at each one
+                    let actual_row_size =
+                        std::mem::size_of::<SubRowHeader>() as u64 + exh.header.row_size as u64;
+
+                    // String data starts at the end of the "usual" row data
+                    let string_data_offset = actual_row_size * data_section_header.row_count as u64;
+
+                    let mut subrows = Vec::with_capacity(data_section_header.row_count as usize);
+                    for i in 0..data_section_header.row_count {
+                        let subrow_offset = data_offset + actual_row_size * i as u64;
+                        cursor.seek(SeekFrom::Start(subrow_offset)).unwrap();
+
+                        let subrow_header = SubRowHeader::read(&mut cursor).unwrap();
+                        subrows.push((
+                            subrow_header.subrow_id,
+                            read_row(
+                                &mut cursor,
+                                exh,
+                                subrow_offset + std::mem::size_of::<SubRowHeader>() as u64,
+                                data_offset + string_data_offset,
+                            )
+                            .unwrap(),
+                        ));
+                    }
+
+                    subrows
+                }
             };
+
             rows.push(Entry {
                 id: offset.row_id,
                 subrows,
