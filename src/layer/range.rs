@@ -271,3 +271,10 @@ pub struct GameContentsRangeInstanceObject {
 pub struct EventEffectRangeInstanceObject {
     pub parent_data: TriggerBoxInstanceObject,
 }
+
+/// Unknown object.
+#[binrw]
+#[derive(Debug, PartialEq, Clone, Default)]
+pub struct CloudRangeInstanceObject {
+    pub unk1: [u8; 28],
+}

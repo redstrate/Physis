@@ -53,11 +53,11 @@ pub use path::{
 
 mod range;
 pub use range::{
-    ClickableRangeInstanceObject, DoorRangeInstanceObject, EventEffectRangeInstanceObject,
-    EventRangeInstanceObject, ExitRangeInstanceObject, ExitType, FateRangeInstanceObject,
-    GameContentsRangeInstanceObject, GimmickRangeInstanceObject, MapRangeInstanceObject,
-    PopRangeInstanceObject, PopType, PrefetchRangeInstanceObject, RangeShape,
-    ShowHideRangeInstanceObject, WardDivision, WaterRangeInstanceObject,
+    ClickableRangeInstanceObject, CloudRangeInstanceObject, DoorRangeInstanceObject,
+    EventEffectRangeInstanceObject, EventRangeInstanceObject, ExitRangeInstanceObject, ExitType,
+    FateRangeInstanceObject, GameContentsRangeInstanceObject, GimmickRangeInstanceObject,
+    MapRangeInstanceObject, PopRangeInstanceObject, PopType, PrefetchRangeInstanceObject,
+    RangeShape, ShowHideRangeInstanceObject, WardDivision, WaterRangeInstanceObject,
 };
 
 mod shared_group;
@@ -212,7 +212,7 @@ pub enum LayerEntryType {
     /// Unknown object.
     ///
     /// It does not appear to be used.
-    Unk92 = 92,
+    CloudRange = 92,
     /// (Presumably) a volumetric cloud.
     ///
     /// This does not currently function in the Dawntrail client.
@@ -263,7 +263,7 @@ impl From<&LayerEntryData> for LayerEntryType {
             LayerEntryData::EventEffectRange(_) => LayerEntryType::EventEffectRange,
             LayerEntryData::CullingBox(_) => LayerEntryType::CullingBox,
             LayerEntryData::Unk91() => LayerEntryType::Unk91,
-            LayerEntryData::Unk92() => LayerEntryType::Unk92,
+            LayerEntryData::CloudRange(_) => LayerEntryType::CloudRange,
             LayerEntryData::VolumetricCloud(_) => LayerEntryType::VolumetricCloud,
         }
     }
@@ -360,8 +360,8 @@ pub enum LayerEntryData {
     CullingBox(CullingBoxInstanceObject),
     #[br(pre_assert(*magic == LayerEntryType::Unk91))]
     Unk91(),
-    #[br(pre_assert(*magic == LayerEntryType::Unk92))]
-    Unk92(),
+    #[br(pre_assert(*magic == LayerEntryType::CloudRange))]
+    CloudRange(CloudRangeInstanceObject),
     #[br(pre_assert(*magic == LayerEntryType::VolumetricCloud))]
     VolumetricCloud(#[brw(args(string_heap, heap_pointer))] VolumetricCloudInstanceObject),
 }
