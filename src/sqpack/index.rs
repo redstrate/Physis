@@ -82,18 +82,70 @@ pub struct SqPackIndexHeader {
 }
 
 /// Represents both kinds of index hashes.
-#[binrw]
-#[br(import(index_type: &IndexType), return_unexpected_error)]
 #[derive(PartialEq, Debug, Clone, Copy)]
 #[repr(C)]
 pub enum Hash {
     /// Used by [IndexType::Index1].
-    // TODO: on the PS3 these are flipped, but I don't have a good way to represent that yet...
-    #[br(pre_assert(*index_type == IndexType::Index1))]
     SplitPath { name: u32, path: u32 },
     /// Used by [IndexType::Index2].
-    #[br(pre_assert(*index_type == IndexType::Index2))]
     FullPath(u32),
+}
+
+impl BinRead for Hash {
+    type Args<'a> = (&'a IndexType,);
+
+    fn read_options<R: Read + Seek>(
+        reader: &mut R,
+        endian: Endian,
+        index_type: Self::Args<'_>,
+    ) -> BinResult<Self> {
+        Ok(match index_type {
+            (IndexType::Index1,) => {
+                let first = <u32>::read_options(reader, endian, ())?;
+                let second = <u32>::read_options(reader, endian, ())?;
+
+                match endian {
+                    Endian::Little => Self::SplitPath {
+                        name: first,
+                        path: second,
+                    },
+                    Endian::Big => Self::SplitPath {
+                        name: second,
+                        path: first,
+                    },
+                }
+            }
+            (IndexType::Index2,) => Self::FullPath(<u32>::read_options(reader, endian, ())?),
+        })
+    }
+}
+
+impl BinWrite for Hash {
+    type Args<'a> = ();
+
+    fn write_options<W: Write + Seek>(
+        &self,
+        writer: &mut W,
+        endian: Endian,
+        (): Self::Args<'_>,
+    ) -> Result<(), Error> {
+        match self {
+            Hash::SplitPath { name, path } => {
+                let (first, second) = match endian {
+                    Endian::Little => (name, path),
+                    Endian::Big => (path, name),
+                };
+
+                first.write_options(writer, endian, ())?;
+                second.write_options(writer, endian, ())?;
+            }
+            Hash::FullPath(path) => {
+                path.write_options(writer, endian, ())?;
+            }
+        }
+
+        Ok(())
+    }
 }
 
 /// Inner data struct for [FileEntry].
@@ -224,7 +276,7 @@ impl SqPackIndex {
     }
 
     /// Calculates a hash for `index` files for `path`.
-    pub fn calculate_hash(&self, path: &str) -> Hash {
+    pub fn calculate_hash(&self, path: &str) -> Option<Hash> {
         let lowercase = path.to_lowercase();
 
         match &self.index_header.index_type {
@@ -232,39 +284,30 @@ impl SqPackIndex {
                 if let Some(pos) = lowercase.rfind('/') {
                     let (directory, filename) = lowercase.split_at(pos);
 
-                    let directory_crc = CRC.checksum(directory.as_bytes());
-                    let filename_crc = CRC.checksum(&filename.as_bytes()[1..filename.len()]);
+                    let path = CRC.checksum(directory.as_bytes());
+                    let name = CRC.checksum(&filename.as_bytes()[1..filename.len()]);
 
-                    if self.sqpack_header.platform.endianness() == Endian::Big {
-                        // NOTE: see Hash documentation for why this is needed!
-                        Hash::SplitPath {
-                            name: directory_crc,
-                            path: filename_crc,
-                        }
-                    } else {
-                        Hash::SplitPath {
-                            name: filename_crc,
-                            path: directory_crc,
-                        }
-                    }
+                    Some(Hash::SplitPath { name, path })
                 } else {
-                    // TODO: is this ever hit?
-                    panic!("This is unexpected, why is the file sitting outside of a folder?");
+                    // This is unexpected, why is the file sitting outside of a folder?
+                    None
                 }
             }
-            IndexType::Index2 => Hash::FullPath(CRC.checksum(lowercase.as_bytes())),
+            IndexType::Index2 => Some(Hash::FullPath(CRC.checksum(lowercase.as_bytes()))),
         }
     }
 
     /// Checks if the file at `path` exists.
     pub fn exists(&self, path: &str) -> bool {
-        let hash = self.calculate_hash(path);
+        let Some(hash) = self.calculate_hash(path) else {
+            return false;
+        };
         self.entries.iter().any(|s| s.hash == hash)
     }
 
     /// Returns the [FileEntry] for `path`.
     pub fn find_entry(&self, path: &str) -> Option<&FileEntry> {
-        let hash = self.calculate_hash(path);
+        let hash = self.calculate_hash(path)?;
         self.find_entry_from_hash(hash)
     }
 
