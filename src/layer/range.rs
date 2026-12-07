@@ -276,5 +276,10 @@ pub struct EventEffectRangeInstanceObject {
 #[binrw]
 #[derive(Debug, PartialEq, Clone, Default)]
 pub struct CloudRangeInstanceObject {
-    pub unk1: [u8; 28],
+    pub parent_data: RangeInstanceObject,
+    pub unk1: u32,
+    pub unk2: f32,
+    pub unk3: f32,
+    pub unk4: f32,
+    pub unk5: f32,
 }
