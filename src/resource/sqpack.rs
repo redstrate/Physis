@@ -14,7 +14,7 @@ use crate::{
     common::{BASE_VERSION, Language, Platform, read_version},
     excel::Sheet,
     exh::EXH,
-    repository::{Category, Repository, RepositoryType, string_to_category},
+    repository::{Category, Repository, RepositoryType},
     resource::{
         generic_get_all_sheet_names, generic_parsed, generic_read_excel_sheet,
         generic_read_excel_sheet_header,
@@ -225,12 +225,12 @@ impl SqPackResource {
         let repository_token = tokens[1];
         for repository in &self.repositories {
             if repository.name == repository_token {
-                return Some((repository, string_to_category(tokens[0])?));
+                return Some((repository, Category::from_directory(tokens[0])?));
             }
         }
 
         // Fallback to ffxiv
-        Some((&self.repositories[0], string_to_category(tokens[0])?))
+        Some((&self.repositories[0], Category::from_directory(tokens[0])?))
     }
 
     fn get_index_filenames(&self, path: &str) -> Option<Vec<PathBuf>> {

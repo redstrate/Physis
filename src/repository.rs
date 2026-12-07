@@ -101,26 +101,64 @@ pub enum Category {
     Debug = 0x13,
 }
 
-pub(crate) fn string_to_category(string: &str) -> Option<Category> {
-    use crate::repository::Category::*;
+impl Category {
+    const NAME_COMMON: &str = "common";
+    const NAME_BGCOMMON: &str = "bgcommon";
+    const NAME_BG: &str = "bg";
+    const NAME_CUT: &str = "cut";
+    const NAME_CHARA: &str = "chara";
+    const NAME_SHADER: &str = "shader";
+    const NAME_UI: &str = "ui";
+    const NAME_SOUND: &str = "sound";
+    const NAME_VFX: &str = "vfx";
+    const NAME_UI_SCRIPT: &str = "ui_script";
+    const NAME_EXD: &str = "exd";
+    const NAME_GAME_SCRIPT: &str = "game_script";
+    const NAME_MUSIC: &str = "music";
+    const NAME_SQPACK_TEST: &str = "sqpack_test";
+    const NAME_DEBUG: &str = "debug";
 
-    match string {
-        "common" => Some(Common),
-        "bgcommon" => Some(BackgroundCommon),
-        "bg" => Some(Background),
-        "cut" => Some(Cutscene),
-        "chara" => Some(Character),
-        "shader" => Some(Shader),
-        "ui" => Some(UI),
-        "sound" => Some(Sound),
-        "vfx" => Some(VFX),
-        "ui_script" => Some(UIScript),
-        "exd" => Some(EXD),
-        "game_script" => Some(GameScript),
-        "music" => Some(Music),
-        "sqpack_test" => Some(SqPackTest),
-        "debug" => Some(Debug),
-        _ => None,
+    /// Returns the category matching a given name.
+    pub fn from_directory(name: &str) -> Option<Self> {
+        match name {
+            Self::NAME_COMMON => Some(Self::Common),
+            Self::NAME_BGCOMMON => Some(Self::BackgroundCommon),
+            Self::NAME_BG => Some(Self::Background),
+            Self::NAME_CUT => Some(Self::Cutscene),
+            Self::NAME_CHARA => Some(Self::Character),
+            Self::NAME_SHADER => Some(Self::Shader),
+            Self::NAME_UI => Some(Self::UI),
+            Self::NAME_SOUND => Some(Self::Sound),
+            Self::NAME_VFX => Some(Self::VFX),
+            Self::NAME_UI_SCRIPT => Some(Self::UIScript),
+            Self::NAME_EXD => Some(Self::EXD),
+            Self::NAME_GAME_SCRIPT => Some(Self::GameScript),
+            Self::NAME_MUSIC => Some(Self::Music),
+            Self::NAME_SQPACK_TEST => Some(Self::SqPackTest),
+            Self::NAME_DEBUG => Some(Self::Debug),
+            _ => None,
+        }
+    }
+
+    /// Returns the directory name for this category.
+    pub fn to_directory(&self) -> &'static str {
+        match self {
+            Category::Common => Self::NAME_COMMON,
+            Category::BackgroundCommon => Self::NAME_BGCOMMON,
+            Category::Background => Self::NAME_BG,
+            Category::Cutscene => Self::NAME_CUT,
+            Category::Character => Self::NAME_CHARA,
+            Category::Shader => Self::NAME_SHADER,
+            Category::UI => Self::NAME_UI,
+            Category::Sound => Self::NAME_SOUND,
+            Category::VFX => Self::NAME_VFX,
+            Category::UIScript => Self::NAME_UI_SCRIPT,
+            Category::EXD => Self::NAME_EXD,
+            Category::GameScript => Self::NAME_GAME_SCRIPT,
+            Category::Music => Self::NAME_MUSIC,
+            Category::SqPackTest => Self::NAME_SQPACK_TEST,
+            Category::Debug => Self::NAME_DEBUG,
+        }
     }
 }
 
