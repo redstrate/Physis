@@ -539,7 +539,10 @@ impl ReadableFile for Material {
                 // TODO: use mem::size_of
                 let num_floats = constant.value_size / VALUE_SIZE;
                 for (i, value) in values.iter_mut().enumerate().take(num_floats as usize) {
-                    *value = mat_data.shader_values[(constant.value_offset as usize / 4) + i];
+                    let index = (constant.value_offset as usize / 4) + i;
+                    if index < mat_data.shader_values.len() {
+                        *value = mat_data.shader_values[index];
+                    }
                 }
 
                 constants.push(Constant {
