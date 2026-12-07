@@ -15,7 +15,12 @@ use crate::{
     sestring::SeString,
 };
 
-pub(crate) fn read_row<T: Read + Seek>(reader: &mut T, exh: &EXH, row_offset: u64) -> Option<Row> {
+pub(crate) fn read_row<T: Read + Seek>(
+    reader: &mut T,
+    exh: &EXH,
+    row_offset: u64,
+    string_data_offset: u64,
+) -> Option<Row> {
     let mut subrow = Row {
         columns: Vec::with_capacity(exh.column_definitions.len()),
     };
@@ -25,7 +30,7 @@ pub(crate) fn read_row<T: Read + Seek>(reader: &mut T, exh: &EXH, row_offset: u6
             .seek(SeekFrom::Start(row_offset + column.offset as u64))
             .ok()?;
 
-        if let Some(column) = EXD::read_column(reader, exh, row_offset, column) {
+        if let Some(column) = EXD::read_column(reader, column, string_data_offset) {
             subrow.columns.push(column);
         } else if cfg!(debug_assertions) {
             println!(
@@ -130,9 +135,8 @@ impl EXD {
 
     pub(crate) fn read_column<T: Read + Seek>(
         cursor: &mut T,
-        exh: &EXH,
-        row_offset: u64,
         column: &ExcelColumnDefinition,
+        string_data_offset: u64,
     ) -> Option<Field> {
         let mut read_packed_bool = |shift: i32| -> bool {
             let bit = 1 << shift;
@@ -144,11 +148,8 @@ impl EXD {
         match column.data_type {
             ColumnDataType::String => {
                 let string_offset: u32 = Self::read_data_raw(cursor).ok()?;
-
                 cursor
-                    .seek(SeekFrom::Start(
-                        row_offset + exh.header.row_size as u64 + string_offset as u64,
-                    ))
+                    .seek(SeekFrom::Start(string_data_offset + string_offset as u64))
                     .ok()?;
 
                 let mut bytes = Vec::new();
