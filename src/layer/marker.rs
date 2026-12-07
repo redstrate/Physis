@@ -3,29 +3,41 @@
 
 use binrw::binrw;
 
-use crate::common_file_operations::{read_bool_from, write_bool_as};
+use crate::{
+    common_file_operations::{read_bool_from, write_bool_as},
+    string_heap::{HeapPointer, HeapString, StringHeap},
+};
 
 #[binrw]
 #[repr(i32)]
 #[brw(repr = i32)]
 #[derive(Debug, PartialEq, Clone, Copy, Default)]
 pub enum PositionMarkerType {
+    /// Usually in LVD_zone_01, it might represent a useful starting point in the zone.
     #[default]
-    DebugZonePop = 1,
-    DebugJump = 2,
-    NaviMesh = 3,
-    LQEvent = 4,
+    ZonePop = 1,
+    /// Represents a location to jump to, presumably with a debug tool. Comment contains the name of said location.
+    Jump = 2,
+    /// Seen in layers such as "navimesh_point" and "Navi_Marker".
+    Navimesh = 3,
 }
 
 /// Debug information.
 ///
 /// This is stripped out of retail data, and is not used by the client.
 #[binrw]
-#[derive(Debug, PartialEq, Clone, Copy, Default)]
+#[derive(Debug, PartialEq, Clone, Default)]
+#[br(import(string_heap: &StringHeap, heap_pointer: HeapPointer))]
+#[bw(import(string_heap: &mut StringHeap, heap_pointer: HeapPointer))]
 pub struct PositionMarkerInstanceObject {
+    /// What this marker is supposed to represent.
     pub position_marker_type: PositionMarkerType,
-    pub comment_jp_offset: u32,
-    pub comment_en_offset: u32,
+    /// Contains the Japanese comment. Can be empty.
+    #[brw(args(heap_pointer, string_heap))]
+    pub comment_japanese: HeapString,
+    /// Contains the English comment. Can be empty.
+    #[brw(args(heap_pointer, string_heap))]
+    pub comment_english: HeapString,
 }
 
 #[binrw]

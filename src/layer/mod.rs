@@ -287,7 +287,7 @@ pub enum LayerEntryData {
     #[br(pre_assert(*magic == LayerEntryType::Vfx))]
     Vfx(#[brw(args(string_heap, heap_pointer))] VfxInstanceObject),
     #[br(pre_assert(*magic == LayerEntryType::PositionMarker))]
-    PositionMarker(PositionMarkerInstanceObject),
+    PositionMarker(#[brw(args(string_heap, heap_pointer))] PositionMarkerInstanceObject),
     #[br(pre_assert(*magic == LayerEntryType::SharedGroup))]
     SharedGroup(#[brw(args(string_heap, heap_pointer))] SharedGroupInstance),
     #[br(pre_assert(*magic == LayerEntryType::Sound))]
