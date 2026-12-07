@@ -61,8 +61,10 @@ pub struct BattleNpcInstanceObject {
     pub name_id: u32,
     pub drop_item: u32,
     pub sense_range_rate: f32,
+    /// The level of this NPC.
     pub level: u16,
     pub active_type: u8,
+    /// (Presumably) in seconds.
     pub pop_interval: u8,
     pub pop_rate: u8,
     pub pop_event: u8,
@@ -84,6 +86,7 @@ pub struct BattleNpcInstanceObject {
     positions_count: i32,
     pub horizontal_pop_range: f32,
     pub vertical_pop_range: f32,
+    // TODO: almost certainly an offset
     pub bnpc_base_data: i32,
     pub repop_id: u8,
     pub bnpc_rank_id: u8,
@@ -94,6 +97,7 @@ pub struct BattleNpcInstanceObject {
     pub server_path_id: u32,
     pub equipment_id: u32,
     pub customize_id: u32,
+    /// Relative to the instance's position.
     #[br(restore_position, seek_before = SeekFrom::Current(positions_offset as i64 - 48), count = positions_count)]
     pub positions: Vec<[f32; 3]>,
 }

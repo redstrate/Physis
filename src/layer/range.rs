@@ -146,7 +146,7 @@ pub struct PopRangeInstanceObject {
     #[bw(calc = positions.len() as i32)]
     pos_count: i32,
     pub inner_radius_ratio: f32,
-    // Start reading based from `pos`.
+    /// Relative to the instance's position.
     #[br(restore_position, seek_before = SeekFrom::Current(pos as i64 - 12), count = pos_count)]
     pub positions: Vec<[f32; 3]>,
 }
