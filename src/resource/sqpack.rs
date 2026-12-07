@@ -19,7 +19,7 @@ use crate::{
         generic_get_all_sheet_names, generic_parsed, generic_read_excel_sheet,
         generic_read_excel_sheet_header,
     },
-    sqpack::{FileEntry, Hash, IndexType, SqPackData, SqPackIndex},
+    sqpack::{FileEntry, FileType, Hash, IndexType, SqPackData, SqPackIndex},
 };
 
 use super::Resource;
@@ -446,6 +446,17 @@ impl SqPackResource {
     /// Returns all known sheet names listed in the root list.
     pub fn get_all_sheet_names(&mut self) -> crate::Result<Vec<String>> {
         generic_get_all_sheet_names(self)
+    }
+
+    /// Tell the file type from the `index_path`, `data_file_id` and `offset.
+    pub fn peek(
+        &mut self,
+        index_path: &str,
+        data_file_id: u32,
+        offset: u64,
+    ) -> crate::Result<FileType> {
+        let mut dat_file = self.get_dat_file(index_path, data_file_id)?;
+        SqPackData::peek_from_reader(self.platform, &mut dat_file, offset)
     }
 }
 

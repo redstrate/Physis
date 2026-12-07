@@ -10,7 +10,7 @@ use zlib_rs::{InflateConfig, ReturnCode, decompress_slice};
 use crate::common::Platform;
 
 mod data;
-pub use data::SqPackData;
+pub use data::{FileType, SqPackData};
 
 mod db;
 pub use db::{SqPackDatabase, SqPackDatabaseEntry};

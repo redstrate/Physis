@@ -19,7 +19,7 @@ use crate::sqpack::read_data_block;
 #[repr(i32)]
 #[derive(Debug, PartialEq, Eq)]
 /// The file type of the data entry.
-enum FileType {
+pub enum FileType {
     /// Empty entry, usually invalid.
     Empty = 1,
     /// Encompasses every file that is not a model or a texture.
@@ -214,6 +214,18 @@ pub(crate) struct BlockHeader {
 pub struct SqPackData {}
 
 impl SqPackData {
+    /// Tells the file type from a given `stream` at `offset` for `platform`.
+    pub fn peek_from_reader<R: Read + Seek>(
+        platform: Platform,
+        stream: &mut R,
+        offset: u64,
+    ) -> crate::Result<FileType> {
+        stream.seek(SeekFrom::Start(offset))?;
+
+        let file_info = FileInfo::read_options(stream, platform.endianness(), (&platform,))?;
+        Ok(file_info.file_type)
+    }
+
     /// Reads from a given `stream` at `offset` for `platform`.
     ///
     /// If the block of data is successfully parsed, it returns the file data - otherwise is [None].
