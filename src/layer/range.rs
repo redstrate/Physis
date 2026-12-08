@@ -128,9 +128,16 @@ pub struct MapRangeInstanceObject {
 #[repr(i32)]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum PopType {
+    /// Used to spawn player characters.
     #[default]
-    PC = 1,
+    Player = 1,
+    /// Used to spawn NPCs.
+    ///
+    /// These PopRanges are stripped out of retail.
     Npc = 2,
+    /// Unsure what this is used for yet.
+    ///
+    /// These PopRanges are stripped out of retail.
     Content = 3,
 }
 
@@ -138,6 +145,7 @@ pub enum PopType {
 #[binrw]
 #[derive(Debug, PartialEq, Clone, Default)]
 pub struct PopRangeInstanceObject {
+    /// What this PopRange is used for.
     pub pop_type: PopType,
     #[br(temp)]
     #[bw(calc = 12)]
