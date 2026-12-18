@@ -132,11 +132,11 @@ use std::{
 
 /// Represents a game version, e.g. "2025.02.27.0000.0000".
 ///
-/// Unlike a normal string, this can sort itself in a sensible way.
+/// Unlike a normal string, this can be sorted in a sensible way.
 #[derive(PartialEq, Eq, PartialOrd)]
 pub struct Version<'a>(pub &'a str);
 
-#[derive(PartialEq, Eq, Ord, PartialOrd)]
+#[derive(PartialEq, Eq, Ord, PartialOrd, Default)]
 struct VersionParts {
     year: i32,
     month: i32,
@@ -148,13 +148,16 @@ struct VersionParts {
 impl VersionParts {
     fn new(version: &str) -> Self {
         let parts: Vec<&str> = version.split('.').collect();
+        if parts.len() != 5 {
+            return Self::default();
+        }
 
         Self {
-            year: parts[0].parse::<i32>().unwrap(),
-            month: parts[1].parse::<i32>().unwrap(),
-            day: parts[2].parse::<i32>().unwrap(),
-            patch1: parts[3].parse::<i32>().unwrap(),
-            patch2: parts[4].parse::<i32>().unwrap(),
+            year: parts[0].parse::<i32>().unwrap_or_default(),
+            month: parts[1].parse::<i32>().unwrap_or_default(),
+            day: parts[2].parse::<i32>().unwrap_or_default(),
+            patch1: parts[3].parse::<i32>().unwrap_or_default(),
+            patch2: parts[4].parse::<i32>().unwrap_or_default(),
         }
     }
 }
@@ -297,6 +300,9 @@ mod tests {
 
         // patch2
         assert!(Version("2025.02.27.0000.1000") > Version("2025.02.27.0000.0000"));
+
+        // invalid
+        assert!(Version("2025.02.27.0000.1000") > Version(""));
     }
 
     #[test]
