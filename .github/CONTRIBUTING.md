@@ -13,7 +13,7 @@ PRs are welcome, from adding new formats to fixing bugs. Please ensure you:
 
 ## Use of Generative AI
 
-Physis follows the [standard AI policy for all xiv.zone projects](https://xiv.zone/ai-policy).
+Physis follows the [standard AI policy for all xiv.zone projects](https://xiv.zone/ai-policy): it is not allowed.
 
 ## Testing & Checks
 
