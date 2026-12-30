@@ -29,6 +29,7 @@ pub enum EnvSetShape {
 pub struct EnvSpaceInstanceObject {
     #[brw(args(heap_pointer, string_heap))]
     pub asset_path: HeapString,
+    /// Reference to another instance object.
     pub bound_instance_id: u32,
     pub shape: EnvSetShape,
     #[br(map = read_bool_from::<u8>)]

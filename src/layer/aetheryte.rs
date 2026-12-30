@@ -11,6 +11,7 @@ use super::GameObjectInstanceObject;
 pub struct AetheryteInstanceObject {
     /// GameObject base ID refers to the Aetheryte Excel sheet.
     pub parent_data: GameObjectInstanceObject,
+    /// Reference to another instance object.
     pub bound_instance_id: u32,
     unk1: u32,
 }

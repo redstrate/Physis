@@ -153,6 +153,7 @@ pub struct PopRangeInstanceObject {
     #[br(temp)]
     #[bw(calc = positions.len() as i32)]
     pos_count: i32,
+    /// Seems to be unused and always 0.0 in retail data. This is multiplied by the instance's X scale.
     pub inner_radius_ratio: f32,
     // NOTE: There's data between here and the position, but it appears to be garbage?
     /// Relative to the instance's position.
@@ -205,6 +206,7 @@ pub struct ClickableRangeInstanceObject {
 #[derive(Debug, PartialEq, Clone, Default)]
 pub struct PrefetchRangeInstanceObject {
     pub parent_data: TriggerBoxInstanceObject,
+    /// Reference to another instance object.
     pub bound_instance_id: u32,
 }
 
