@@ -86,8 +86,9 @@ pub struct BattleNpcInstanceObject {
     positions_count: i32,
     pub horizontal_pop_range: f32,
     pub vertical_pop_range: f32,
-    // TODO: almost certainly an offset
-    pub bnpc_base_data: i32,
+    #[br(temp)]
+    #[bw(calc = 48)] // TODO: obviously wrong
+    bnpc_base_data_offset: i32,
     pub repop_id: u8,
     pub bnpc_rank_id: u8,
     pub territory_range: u16,
@@ -100,4 +101,16 @@ pub struct BattleNpcInstanceObject {
     /// Relative to the instance's position.
     #[br(restore_position, seek_before = SeekFrom::Current(positions_offset as i64 - 48), count = positions_count)]
     pub positions: Vec<[f32; 3]>,
+    #[br(restore_position, seek_before = SeekFrom::Current(bnpc_base_data_offset as i64 - 152))]
+    pub base_data: BNpcBaseData,
+}
+
+#[binrw]
+#[derive(Debug, PartialEq, Clone, Default)]
+pub struct BNpcBaseData {
+    pub unk1: u16,
+    pub unk2: u8,
+    pub unk3: u8,
+    pub unk4: u8,
+    pub unk5: u8,
 }
